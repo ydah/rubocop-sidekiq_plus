@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | rubocop-sidekiq_plus</title>
+  <meta name="description" content="A RuboCop extension focused on enforcing Sidekiq best practices and coding conventions.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">rubocop-sidekiq_plus</a>
+    <a href="https://github.com/ydah/rubocop-sidekiq_plus">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a href="#available-cops">Available Cops</a>
+<a href="#sidekiq-pro-cops">Sidekiq Pro Cops</a>
+<a href="#sidekiq-enterprise-cops">Sidekiq Enterprise Cops</a>
+<a href="#configuration">Configuration</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/rubocop-sidekiq_plus#readme">rubocop-sidekiq_plus README on main</a>. Check the <a href="https://rubygems.org/gems/rubocop-sidekiq_plus">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<p>Add the following to your <code>.rubocop.yml</code>:</p>
+<pre><code class="language-yaml">plugins:
+  - rubocop-sidekiq
+</code></pre>
+<h2 id="available-cops">Available Cops</h2>
+<h3>Sidekiq/ActiveRecordArgument</h3>
+<p>Do not pass ActiveRecord objects to Sidekiq jobs. Pass the id and fetch the record in the job instead.</p>
+<h3>Sidekiq/FindEachInJob</h3>
+<p>Do not process large datasets within a single Sidekiq job. Split work into smaller jobs instead.</p>
+<h3>Sidekiq/ConsistentJobSuffix</h3>
+<p>Enforce consistent job class name suffix (Job or Worker).</p>
+<h3>Sidekiq/ConstantJobClassName</h3>
+<p>Use a constant class name for Sidekiq jobs. Dynamic job class names are harder to trace and may be insecure.</p>
+<h3>Sidekiq/DatabaseConnectionLeak</h3>
+<p>Avoid using <code>ActiveRecord::Base.connection</code> directly in jobs. Use <code>connection_pool.with_connection</code>.</p>
+<h3>Sidekiq/DateTimeArgument</h3>
+<p>Do not pass Date/Time objects to Sidekiq jobs. Convert to a string or timestamp first.</p>
+<h3>Sidekiq/DeprecatedDefaultWorkerOptions</h3>
+<p>Detect deprecated <code>Sidekiq.default_worker_options</code> usage. Use <code>Sidekiq.default_job_options</code> instead.</p>
+<h3>Sidekiq/DeprecatedDelayExtension</h3>
+<p>Avoid using the deprecated delay extension. Prefer <code>deliver_later</code> or enqueue a Sidekiq job.</p>
+<h3>Sidekiq/DeprecatedWorkerModule</h3>
+<p>Avoid <code>Sidekiq::Worker</code> and use <code>Sidekiq::Job</code> instead.</p>
+<h3>Sidekiq/ExcessiveRetry</h3>
+<p>Detect excessive retry counts in <code>sidekiq_options</code>.</p>
+<h3>Sidekiq/HugeJobArguments</h3>
+<p>Avoid passing large arguments to Sidekiq jobs. Pass IDs and load records in the job instead.</p>
+<h3>Sidekiq/EnqueueInefficiency</h3>
+<p>Avoid calling <code>perform_async</code> inside loops. Use <code>perform_bulk</code> instead.</p>
+<h3>Sidekiq/JobDependency</h3>
+<p>Avoid implicit job dependencies by enqueuing jobs from other jobs.</p>
+<h3>Sidekiq/JobFileLocation</h3>
+<p>Ensure job classes are located under <code>app/jobs</code> or <code>app/workers</code>.</p>
+<h3>Sidekiq/JobFileNaming</h3>
+<p>Ensure job file names match the class name.</p>
+<h3>Sidekiq/JobInclude</h3>
+<p>Prefer including <code>Sidekiq::Job</code> over <code>Sidekiq::Worker</code>. Configurable with <code>PreferredModule</code> option.</p>
+<h3>Sidekiq/MissingLogging</h3>
+<p>Encourage logging in job <code>perform</code> methods. Disabled by default.</p>
+<h3>Sidekiq/MissingTimeout</h3>
+<p>Ensure network calls in jobs have explicit timeouts configured.</p>
+<h3>Sidekiq/MixedRetryStrategies</h3>
+<p>Avoid mixing ActiveJob <code>retry_on</code> with Sidekiq retry options.</p>
+<h3>Sidekiq/NoRescueAll</h3>
+<p>Avoid rescuing all exceptions in Sidekiq jobs. Rescue specific exceptions and consider re-raising.</p>
+<h3>Sidekiq/AsyncInTest</h3>
+<p>Avoid <code>perform_async</code> in tests. Disabled by default.</p>
+<h3>Sidekiq/PerformInlineUsage</h3>
+<p>Avoid using <code>perform_inline</code> in production code. Use <code>perform_async</code> instead.</p>
+<h3>Sidekiq/PerformMethodParameters</h3>
+<p>Do not use keyword arguments in the <code>perform</code> method. Sidekiq cannot serialize keyword arguments to JSON.</p>
+<h3>Sidekiq/PiiInArguments</h3>
+<p>Avoid passing PII in job arguments. Disabled by default.</p>
+<h3>Sidekiq/SidekiqOverActiveJob</h3>
+<p>Prefer Sidekiq::Job over ActiveJob. Disabled by default.</p>
+<h3>Sidekiq/QueueSpecified</h3>
+<p>Require explicit queue specification for jobs. Disabled by default.</p>
+<h3>Sidekiq/RedisInJob</h3>
+<p>Use <code>Sidekiq.redis</code> instead of creating new Redis connections in jobs.</p>
+<h3>Sidekiq/RetryZero</h3>
+<p>Prefer <code>retry: false</code> over <code>retry: 0</code> for clarity. Disabled by default.</p>
+<h3>Sidekiq/RetrySpecified</h3>
+<p>Require explicit retry configuration for jobs. Disabled by default.</p>
+<h3>Sidekiq/SelfSchedulingJob</h3>
+<p>Avoid self-scheduling jobs. Disabled by default.</p>
+<h3>Sidekiq/SensitiveDataInArguments</h3>
+<p>Avoid passing sensitive data in job arguments.</p>
+<h3>Sidekiq/SilentRescue</h3>
+<p>Avoid silently swallowing exceptions in jobs.</p>
+<h3>Sidekiq/SleepInJobs</h3>
+<p>Do not use <code>sleep</code> in Sidekiq jobs. It blocks the worker thread.</p>
+<h3>Sidekiq/SymbolArgument</h3>
+<p>Do not pass symbols to Sidekiq jobs. Use strings instead.</p>
+<h3>Sidekiq/ThreadInJob</h3>
+<p>Do not create threads inside Sidekiq jobs. Use separate jobs or Sidekiq's built-in concurrency.</p>
+<h3>Sidekiq/TransactionLeak</h3>
+<p>Do not enqueue Sidekiq jobs inside database transactions. The job may run before the transaction commits.</p>
+<h3>Sidekiq/UnknownSidekiqOption</h3>
+<p>Detect unknown or unsupported keys in <code>sidekiq_options</code>.</p>
+<h3>Sidekiq/PutsOrPrintUsage</h3>
+<p>Use <code>logger</code> instead of <code>puts</code>/<code>print</code> in jobs.</p>
+<h2 id="sidekiq-pro-cops">Sidekiq Pro Cops</h2>
+<p>The following cops are available for <a href="https://sidekiq.org/products/pro.html">Sidekiq Pro</a> users:</p>
+<h3>SidekiqPro/BatchCallbackMethod</h3>
+<p>Ensure batch callback methods are named correctly (<code>on_complete</code>, <code>on_success</code>, <code>on_death</code>).</p>
+<h3>SidekiqPro/BatchRetryInCallback</h3>
+<p>Check that jobs enqueued in batch callbacks have retry enabled for reliability.</p>
+<h3>SidekiqPro/BatchStatusPolling</h3>
+<p>Discourage polling batch status in loops. Use batch callbacks instead. Disabled by default.</p>
+<h3>SidekiqPro/BatchWithoutCallback</h3>
+<p>Recommend registering callbacks or descriptions for batches for tracking. Disabled by default.</p>
+<h3>SidekiqPro/EmptyBatch</h3>
+<p>Detect <code>batch.jobs</code> blocks that may be empty. Empty batches cause errors in Sidekiq Pro versions before 7.1.</p>
+<h3>SidekiqPro/ExpiringJobWithoutTTL</h3>
+<p>Validate TTL range for expiring jobs. Too short TTL may cause jobs to expire before processing. Disabled by default.</p>
+<h3>SidekiqPro/LargeArgumentInBatch</h3>
+<p>Avoid passing large arguments to jobs within a batch. This can exhaust Redis memory when many jobs are enqueued simultaneously.</p>
+<h3>SidekiqPro/NestedBatchWithoutParent</h3>
+<p>Ensure nested batches reference their parent batch for proper tracking.</p>
+<h3>SidekiqPro/ReliabilityNotEnabled</h3>
+<p>Recommend enabling <code>super_fetch!</code> and <code>reliable_push!</code> for production reliability. Disabled by default.</p>
+<h2 id="sidekiq-enterprise-cops">Sidekiq Enterprise Cops</h2>
+<p>The following cops are available for <a href="https://sidekiq.org/products/enterprise.html">Sidekiq Enterprise</a> users:</p>
+<h3>SidekiqEnt/EncryptionWithManyArguments</h3>
+<p>Ensure sensitive data is consolidated in the last argument when using encryption. Sidekiq Enterprise only encrypts the last argument.</p>
+<h3>SidekiqEnt/EncryptionWithoutSecretBag</h3>
+<p>Recommend proper secret bag usage with encryption. Warns when encrypted jobs have only ID-like arguments. Disabled by default.</p>
+<h3>SidekiqEnt/LeaderElectionWithoutBlock</h3>
+<p>Warn about long-running operations in <code>Sidekiq.leader?</code> checks. Prefer delegating work to jobs. Disabled by default.</p>
+<h3>SidekiqEnt/LimiterNotReused</h3>
+<p>Create rate limiters as class constants for reuse. Creating limiters inside the <code>perform</code> method causes Redis memory leaks.</p>
+<h3>SidekiqEnt/LimiterWithoutLockTimeout</h3>
+<p>Recommend setting <code>lock_timeout</code> for concurrent limiters to match job execution time.</p>
+<h3>SidekiqEnt/LimiterWithoutWaitTimeout</h3>
+<p>Specify <code>wait_timeout</code> option for rate limiters to avoid blocking worker threads indefinitely.</p>
+<h3>SidekiqEnt/PeriodicJobInvalidCron</h3>
+<p>Validate cron expressions for periodic jobs.</p>
+<h3>SidekiqEnt/PeriodicJobWithArguments</h3>
+<p>Periodic jobs should not require arguments. Use optional arguments or the <code>args</code> option in periodic registration.</p>
+<h3>SidekiqEnt/UniqueJobTooShortTTL</h3>
+<p>Warn about unique jobs with too short TTL that may expire during retries.</p>
+<h3>SidekiqEnt/UniqueJobWithoutTTL</h3>
+<p>Require <code>unique_for</code> option when using <code>unique_until</code>. Without a TTL, uniqueness locks may persist indefinitely if jobs fail.</p>
+<h3>SidekiqEnt/UniqueUntilMismatch</h3>
+<p>Validate <code>unique_until</code> option values. Avoid <code>unique_until: :start</code> which may cause concurrent execution.</p>
+<h2 id="configuration">Configuration</h2>
+<p>All cops are enabled by default except for:</p>
+<ul>
+<li><code>Sidekiq/QueueSpecified</code></li>
+<li><code>Sidekiq/RetrySpecified</code></li>
+<li><code>Sidekiq/ConsistentJobSuffix</code></li>
+<li><code>Sidekiq/ExcessiveRetry</code></li>
+<li><code>Sidekiq/JobDependency</code></li>
+<li><code>Sidekiq/JobFileLocation</code></li>
+<li><code>Sidekiq/JobFileNaming</code></li>
+<li><code>Sidekiq/MissingLogging</code></li>
+<li><code>Sidekiq/AsyncInTest</code></li>
+<li><code>Sidekiq/PiiInArguments</code></li>
+<li><code>Sidekiq/SidekiqOverActiveJob</code></li>
+<li><code>Sidekiq/RetryZero</code></li>
+<li><code>Sidekiq/SelfSchedulingJob</code></li>
+<li><code>SidekiqPro/BatchStatusPolling</code></li>
+<li><code>SidekiqPro/BatchWithoutCallback</code></li>
+<li><code>SidekiqPro/ExpiringJobWithoutTTL</code></li>
+<li><code>SidekiqPro/ReliabilityNotEnabled</code></li>
+<li><code>SidekiqEnt/EncryptionWithoutSecretBag</code></li>
+<li><code>SidekiqEnt/LeaderElectionWithoutBlock</code></li>
+</ul>
+<p>Example configuration:</p>
+<pre><code class="language-yaml">Sidekiq/JobInclude:
+  PreferredModule: Job  # or Worker
+
+Sidekiq/PerformInlineUsage:
+  AllowedInTests: true
+
+Sidekiq/QueueSpecified:
+  Enabled: true
+
+Sidekiq/RetrySpecified:
+  Enabled: true
+</code></pre>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/rubocop-sidekiq_plus">RubyGems</a>
+  <a href="https://github.com/ydah/rubocop-sidekiq_plus#readme">README</a>
+  <a href="https://github.com/ydah/rubocop-sidekiq_plus/issues">Issues</a>
+</footer>
+</body>
+</html>
