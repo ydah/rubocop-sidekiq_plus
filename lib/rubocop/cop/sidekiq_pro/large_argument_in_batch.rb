@@ -35,6 +35,7 @@ module RuboCop
             check_body_for_large_arguments(body)
           end
         end
+        alias on_itblock on_block
 
         alias on_numblock on_block
 

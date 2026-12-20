@@ -13,6 +13,15 @@ RSpec.describe RuboCop::Cop::Sidekiq::EnqueueInefficiency, :config do
     RUBY
   end
 
+  it 'registers an offense in a loop with an implicit block argument', :ruby34 do
+    expect_offense(<<~RUBY)
+      users.each do
+        NotifyJob.perform_async(it.id)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer `perform_bulk` over `perform_async` inside loops to reduce Redis round trips.
+      end
+    RUBY
+  end
+
   it 'does not register an offense for perform_bulk' do
     expect_no_offenses(<<~RUBY)
       users.each do |user|

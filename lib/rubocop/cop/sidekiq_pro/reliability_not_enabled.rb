@@ -41,6 +41,7 @@ module RuboCop
             check_reliability_features(node, config_var, body)
           end
         end
+        alias on_itblock on_block
         alias on_numblock on_block
 
         private

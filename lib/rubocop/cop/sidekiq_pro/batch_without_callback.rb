@@ -46,6 +46,7 @@ module RuboCop
 
           add_offense(node.send_node) unless callback_or_description?(node, batch_var_name)
         end
+        alias on_itblock on_block
         alias on_numblock on_block
 
         private

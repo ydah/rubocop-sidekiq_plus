@@ -70,6 +70,7 @@ module RuboCop
 
           add_offense(node)
         end
+        alias on_itblock on_block
 
         def on_send(node)
           return unless chained_select_delete?(node)

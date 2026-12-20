@@ -27,6 +27,7 @@ module RuboCop
 
           check_send(node.body)
         end
+        alias on_itblock on_block
 
         def on_numblock(node)
           on_block(node)
